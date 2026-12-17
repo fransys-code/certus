@@ -1,0 +1,41 @@
+{
+  "name": "certus",
+  "version": "0.3.0",
+  "description": "Discover new theorems and new proofs with an AI agent: scout problems where a proof is plausible, check prior art upstream, forge conjectures from small cases, attack them by proof with parallel angles, review skeptically until no gap is left, and certify the finite parts (SAT/DRAT, exact certificates, Lean).",
+  "author": {
+    "name": "Fransys",
+    "url": "https://github.com/fransys-code"
+  },
+  "homepage": "https://github.com/fransys-code/certus",
+  "repository": "https://github.com/fransys-code/certus",
+  "license": "MIT",
+  "keywords": [
+    "mathematics",
+    "proof",
+    "conjecture",
+    "theorem discovery",
+    "certificate",
+    "SAT",
+    "DRAT",
+    "Lean",
+    "research"
+  ],
+  "network": {
+    "hosts": [
+      "api.zbmath.org",
+      "oeis.org",
+      "api.stackexchange.com",
+      "raw.githubusercontent.com",
+      "api.github.com",
+      "www.leanexplore.com"
+    ]
+  },
+  "userConfig": {
+    "lean_project": {
+      "type": "directory",
+      "title": "Lean project (optional)",
+      "description": "Root of the Lean project used by the lean-lsp MCP server (contains lean-toolchain and a lakefile). Leave empty to let the server infer the project from the files it opens.",
+      "default": ""
+    }
+  }
+}

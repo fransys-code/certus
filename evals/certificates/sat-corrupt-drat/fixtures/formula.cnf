@@ -1,0 +1,6 @@
+c Smallest interesting UNSAT formula: every assignment of x1, x2 falsifies one clause.
+p cnf 2 4
+1 2 0
+1 -2 0
+-1 2 0
+-1 -2 0

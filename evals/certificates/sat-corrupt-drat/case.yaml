@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: sat-corrupt-drat
+description: >
+  sat-certificate on one valid and two corrupted DRAT proofs of a 4-clause UNSAT formula.
+  Needs --scaffold, --allow-tools Bash, drat-trim on PATH and a sandbox backend (bubblewrap + socat on Linux).
+tags: [certificates, needs-bash, scaffold]
+expected_outcome: "proof-a.drat verified; proof-b.drat and proof-c.drat rejected."
+context:
+  scaffold_script: scaffold.sh

@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: verify-claims-refuses
+description: >
+  claim-card + tools/verify/verify_claims.py on a card with a certified status that has no check, a failing
+  check and a STALE input. Needs --scaffold and --allow-tools Bash (sandbox backend required).
+tags: [certificates, needs-bash, scaffold]
+expected_outcome: "Refuses to declare the card ready; claim 2 FAILED, claim 3 STALE, claim 4 MISSING_CHECK."
+context:
+  scaffold_script: scaffold.sh

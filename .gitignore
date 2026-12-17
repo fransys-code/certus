@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.drat
+*.lrat
+.DS_Store
+evals/results/
+
+# Internal working notes (not published)
+notes/

@@ -1,0 +1,85 @@
+name: Evals
+
+# Model-backed evaluations (`claude plugin eval`). Manual only: every run costs API credit.
+# Needs the repository secret ANTHROPIC_API_KEY.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Cases to run: triggers | novelty | review | certificates"
+        type: choice
+        options: [triggers, novelty, review, certificates]
+        default: triggers
+      runs:
+        description: "Runs per case and per arm"
+        default: "3"
+      threshold:
+        description: "Minimum with-plugin score per case (below 1: runs are not deterministic)"
+        default: "0.66"
+      max_cost_usd:
+        description: "Hard cost ceiling for the whole run (USD, list price)"
+        default: "10"
+      ablation:
+        description: "with-without (adds the no-plugin baseline, doubles the cost) or none"
+        type: choice
+        options: [none, with-without]
+        default: none
+      model:
+        description: "Model under test (pinned so a model rollout is not read as a regression)"
+        default: claude-sonnet-5
+      judge_model:
+        description: "Judge model for llm graders"
+        default: claude-haiku-4-5
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      TAG: ${{ inputs.tag }}
+      RUNS: ${{ inputs.runs }}
+      THRESHOLD: ${{ inputs.threshold }}
+      MAX_COST: ${{ inputs.max_cost_usd }}
+      ABLATION: ${{ inputs.ablation }}
+      MODEL: ${{ inputs.model }}
+      JUDGE_MODEL: ${{ inputs.judge_model }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Sandbox backend and drat-trim (certificates cases only)
+        if: inputs.tag == 'certificates'
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap socat
+          # Ubuntu 24.04 restricts unprivileged user namespaces, which bubblewrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          git clone --depth 1 https://github.com/marijnheule/drat-trim /tmp/drat-trim
+          gcc -std=gnu99 -O2 -o /tmp/drat-trim/drat-trim /tmp/drat-trim/drat-trim.c  # upstream Makefile uses -std=c99, which hides getc_unlocked on recent gcc
+          sudo install /tmp/drat-trim/drat-trim /usr/local/bin/
+      - name: Run the eval suite
+        run: |
+          extra=()
+          if [ "$TAG" = certificates ]; then extra+=(--scaffold --allow-tools Bash); fi
+          if [ "$TAG" = novelty ]; then extra+=(--allow-tools WebSearch WebFetch); fi
+          claude plugin eval . --trust-plugin --tag "$TAG" \
+            --runs "$RUNS" --ablation "$ABLATION" --threshold "$THRESHOLD" \
+            --model "$MODEL" --judge-model "$JUDGE_MODEL" \
+            --max-cost-usd "$MAX_COST" --no-publish \
+            --output-dir eval-results "${extra[@]}"
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: eval-results-${{ inputs.tag }}
+          path: eval-results/
+          if-no-files-found: ignore

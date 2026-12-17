@@ -1,0 +1,16 @@
+{
+  "name": "certus",
+  "owner": {
+    "name": "Fransys"
+  },
+  "plugins": [
+    {
+      "name": "certus",
+      "source": "./",
+      "description": "Discover new theorems and proofs with an AI agent: small cases, conjectures, parallel proof attacks, skeptical review, certified finite parts."
+    }
+  ],
+  "metadata": {
+    "description": "Certus: AI-assisted mathematical discovery with proofs, skeptical review and certified finite parts."
+  }
+}

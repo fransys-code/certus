@@ -1,0 +1,51 @@
+name: CI
+
+# Free checks on every push and pull request: no model call, no secret.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validate the plugin (errors fail the job)
+        run: claude plugin validate .
+      - name: Validate the plugin, strict (warnings too)
+        # Non-blocking until plugin.json has an `author` and marketplace.json a `description`.
+        continue-on-error: true
+        run: claude plugin validate . --strict
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build drat-trim
+        run: |
+          git clone --depth 1 https://github.com/marijnheule/drat-trim /tmp/drat-trim
+          gcc -std=gnu99 -O2 -o /tmp/drat-trim/drat-trim /tmp/drat-trim/drat-trim.c  # upstream Makefile uses -std=c99, which hides getc_unlocked on recent gcc
+          sudo install /tmp/drat-trim/drat-trim /usr/local/bin/
+      - name: Tool tests (verify_claims, Stop hook)
+        run: python3 -m unittest discover -s tools/tests -v
+      - name: Offline eval checks (DRAT fixtures)
+        run: python3 -m unittest discover -s evals/offline -v
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: shellcheck
+        run: |
+          find hooks evals -name '*.sh' -print0 | xargs -0 -r shellcheck

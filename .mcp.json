@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "lean-lsp": {
+      "command": "uvx",
+      "args": ["lean-lsp-mcp"],
+      "env": {
+        "LEAN_PROJECT_PATH": "${user_config.lean_project}"
+      }
+    },
+    "lean-explore": {
+      "type": "http",
+      "url": "https://www.leanexplore.com/mcp"
+    },
+    "arxiv": {
+      "command": "uvx",
+      "args": ["arxiv-mcp-server"]
+    },
+    "paper-search": {
+      "command": "uvx",
+      "args": ["paper-search-mcp"]
+    },
+    "mcp-solver": {
+      "command": "uvx",
+      "args": ["--python", "3.14", "--from", "agentic-mcp-solver[agent]", "mcp-solver-serve"]
+    }
+  }
+}
